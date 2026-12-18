@@ -10,9 +10,9 @@
       "case_id": "drawer_demo",
       "history": {"path": "videos/history.mp4", "duration_seconds": 20.0},
       "gt": {"path": "videos/gt_future.mp4", "start_seconds": 0.0, "duration_seconds": 6.0},
-      "action_description": "打开最上层抽屉并观察里面的物体",
-      "memory_target": "抽屉内部的所有物体；不包括抽屉本身",
-      "success_criterion": "打开正确抽屉并展示内部区域",
+      "action_description": "Open the top drawer and observe the objects inside",
+      "memory_target": "All objects inside the drawer; excluding the drawer itself",
+      "success_criterion": "Open the correct drawer and clearly reveal its interior",
       "read_start_seconds": 2.0,
       "read_end_seconds": 6.0,
       "predictions": {

@@ -80,7 +80,7 @@ def create_app(study_path, db_path, secure_cookie=False):
     def user(request: Request):
         result = store.session(request.cookies.get(cookie))
         if result is None:
-            raise HTTPException(401, "请先登记评估者代号或输入续评码")
+            raise HTTPException(401, "Please register a rater handle or enter your resume code first")
         return result
 
     @app.get("/api/config")

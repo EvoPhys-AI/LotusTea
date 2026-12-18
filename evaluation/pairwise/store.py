@@ -21,10 +21,10 @@ class Conflict(ValueError):
 
 def normalize_answers(value, submit=False):
     if set(value) - {"choice", "elapsed_seconds"}:
-        raise ValueError("每题只接受一个 A / B / Tie 选择；请刷新页面")
+        raise ValueError("Only a single A / B / Tie choice is accepted per item; please refresh the page")
     choice = value.get("choice")
     if (submit or choice is not None) and choice not in CHOICES:
-        raise ValueError("请选择 A、B 或 Tie")
+        raise ValueError("Please select A, B, or Tie")
     elapsed = value.get("elapsed_seconds", 0)
     if not isinstance(elapsed, (int, float)) or not 0 <= elapsed <= 1e8:
         raise ValueError("Invalid elapsed time")
@@ -110,16 +110,16 @@ class Store:
         if resume_code:
             user = self.session(resume_code)
             if user is None:
-                raise ValueError("续评码无效")
+                raise ValueError("Invalid resume code")
             return user, resume_code
         name = name.strip()
         if not 1 <= len(name) <= 60:
-            raise ValueError("请填写 1–60 字的评估者代号")
+            raise ValueError("Please enter a rater handle (1–60 characters)")
         token = secrets.token_urlsafe(32)
         user = {"id": secrets.token_hex(16), "name": name}
         with self.transaction() as db:
             if db.execute("SELECT 1 FROM raters WHERE name=?", (name,)).fetchone():
-                raise Conflict("代号已存在，请使用续评码或换一个代号")
+                raise Conflict("Handle already exists; please use your resume code or choose another handle")
             db.execute("INSERT INTO raters VALUES (?,?,?,?)", (
                 user["id"], name, hashlib.sha256(token.encode()).hexdigest(), time.time()))
         return user, token
@@ -135,11 +135,11 @@ class Store:
 
     def ensure_capacity(self, db, row):
         if row["state"] != "assigned":
-            raise Conflict("本题已提交或已报告播放问题")
+            raise Conflict("This item has already been submitted or flagged with a media issue")
         active = db.execute("SELECT COUNT(*) FROM assignments WHERE task=? AND id<>? AND (state='voted' OR (state='assigned' AND lease>?))",
                             (row["task"], row["id"], time.time())).fetchone()[0]
         if active >= self.study.raters_per_pair:
-            raise Conflict("本题已由其他评估者完成，请进入下一题；草稿仍保留")
+            raise Conflict("This item was completed by another rater; please continue to the next item (your draft is kept)")
 
     def next(self, rater):
         now = time.time()
@@ -220,10 +220,10 @@ class Store:
                 existing = json.loads(row["vote"])
                 if {k: v for k, v in existing.items() if k != "elapsed_seconds"} == {k: v for k, v in value.items() if k != "elapsed_seconds"}:
                     return row["revision"]  # Network retry is idempotent.
-                raise Conflict("本题已提交，不能覆盖已有投票")
+                raise Conflict("This item has already been submitted and cannot be overwritten")
             self.ensure_capacity(db, row)
             if row["revision"] != revision:
-                raise Conflict("另一标签页已更新此题，请刷新后继续")
+                raise Conflict("Another tab updated this item; please refresh to continue")
             now = time.time()
             db.execute("UPDATE assignments SET draft=?,vote=?,state=?,revision=revision+1,updated=?,lease=? WHERE id=?",
                        (encoded, encoded if submit else None, "voted" if submit else "assigned", now, now + LEASE_SECONDS, aid))

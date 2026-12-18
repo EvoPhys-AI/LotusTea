@@ -69,12 +69,12 @@ def main():
                 page = context.new_page()
                 page.on("pageerror", lambda error: receipt["browser_errors"].append(str(error)))
                 page.goto(url)
-                page.locator("#name").fill(f"流程测试-{rater + 1}")
+                page.locator("#name").fill(f"smoke-rater-{rater + 1}")
                 page.locator("#login-form button[type=submit]").click()
                 page.wait_for_selector("#workspace:not([hidden])")
                 page.locator(".session-details").evaluate("node => node.open = false")
                 for item in range(expected):
-                    expect(page.locator("#media-state")).to_have_text("4 段视频已就绪", timeout=60000)
+                    expect(page.locator("#media-state")).to_have_text("4 videos ready", timeout=60000)
                     response = page.request.get(url + "/api/next").json()
                     task = response["task"]
                     assert task, (rater, item, response)
@@ -89,11 +89,11 @@ def main():
                     assert page.locator('#vote-form input[type="radio"]:checked').count() == 0
                     choice = ("A", "B", "tie")[(rater + item) % 3]
                     page.locator(f'input[name="choice"][value="{choice}"]').check()
-                    expect(page.locator("#save-state")).to_have_text("草稿已保存")
+                    expect(page.locator("#save-state")).to_have_text("Draft saved")
                     if item == 0:
                         original = page.locator("#video-A").get_attribute("src")
                         page.reload()
-                        expect(page.locator("#media-state")).to_have_text("4 段视频已就绪", timeout=60000)
+                        expect(page.locator("#media-state")).to_have_text("4 videos ready", timeout=60000)
                         assert page.locator("#video-A").get_attribute("src") == original
                         assert page.locator(f'input[name="choice"][value="{choice}"]').is_checked()
                         if rater == 0:

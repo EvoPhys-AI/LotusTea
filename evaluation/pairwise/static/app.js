@@ -18,7 +18,7 @@ async function api(path, data) {
   });
   const result = await response.json();
   if (!response.ok) {
-    const error = new Error(typeof result.detail === "string" ? result.detail : "请求内容无效，请检查填写项");
+    const error = new Error(typeof result.detail === "string" ? result.detail : "Invalid request; please check your inputs");
     error.status = response.status; throw error;
   }
   return result;
@@ -51,11 +51,11 @@ function queueSave() {
   saving = saving.catch(() => {}).then(async () => {
     if (!current || current.assignment_id !== aid || blocked) return;
     const answers = collect();
-    $("save-state").textContent = "正在保存…";
+    $("save-state").textContent = "Saving...";
     const result = await api(`/api/task/${aid}/draft`, {revision, answers});
-    revision = result.revision; keepLocal(); $("save-state").textContent = "草稿已保存";
+    revision = result.revision; keepLocal(); $("save-state").textContent = "Draft saved";
   }).catch(error => {
-    $("save-state").textContent = "服务器未保存；本机草稿已暂存";
+    $("save-state").textContent = "Server save failed; draft cached locally";
     if (error.status === 409) { blocked = true; lockChoices(); $("submit-vote").disabled = true; }
     message(error.message, error.status === 409); throw error;
   });
@@ -64,17 +64,17 @@ function queueSave() {
 }
 function changed() {
   if (!current || busy || blocked) return;
-  lockChoices(); mediaState(); keepLocal(); $("save-state").textContent = "本机已暂存";
+  lockChoices(); mediaState(); keepLocal(); $("save-state").textContent = "Cached locally";
   clearTimeout(saveTimer); saveTimer = setTimeout(queueSave, 700);
 }
 $("vote-form").addEventListener("change", changed);
 window.addEventListener("beforeunload", keepLocal);
 
 function promptText(prompt) {
-  return !prompt.recorded ? "未记录文本条件" : prompt.text === null || prompt.text === "" ? "无文本条件" : prompt.text;
+  return !prompt.recorded ? "Text condition not recorded" : prompt.text === null || prompt.text === "" ? "No text condition" : prompt.text;
 }
 function mediaState() {
-  $("media-state").textContent = errors.size ? "存在播放故障，请报告问题并跳过" : ready.size === 4 ? "4 段视频已就绪" : `正在加载视频（${ready.size} / 4）…`;
+  $("media-state").textContent = errors.size ? "Playback error detected; please report issue and skip" : ready.size === 4 ? "4 videos ready" : `Loading videos (${ready.size} / 4)...`;
   $("submit-vote").disabled = busy || blocked || ready.size !== 4 || errors.size > 0 || !checked();
 }
 function suppressEvents(slot) { suppress.set(slot, performance.now() + 400); }
@@ -91,7 +91,7 @@ function seekAll(time) {
 }
 function pauseAll() {
   for (const slot of future) { suppressEvents(slot); videos[slot].pause(); }
-  $("play-all").textContent = "▶ 播放 GT / A / B";
+  $("play-all").textContent = "▶ Play GT / A / B";
 }
 async function playAll(time) {
   if (!current) return;
@@ -101,9 +101,9 @@ async function playAll(time) {
   for (const slot of future) {
     const video = videos[slot]; suppressEvents(slot);
     if (video.currentTime < current.clips[slot].duration_seconds - .02)
-      video.play().catch(() => message("浏览器未能播放视频，请点击视频播放键，或报告播放问题。"));
+      video.play().catch(() => message("Browser could not start playback; click play manually or report a media issue."));
   }
-  $("play-all").textContent = "Ⅱ 暂停 GT / A / B";
+  $("play-all").textContent = "Ⅱ Pause GT / A / B";
 }
 function updateClock(time) { if (current) $("time-label").textContent = `${time.toFixed(2)} / ${current.timeline_seconds.toFixed(2)} s`; }
 for (const [slot, video] of Object.entries(videos)) {
@@ -157,29 +157,29 @@ async function next() {
   $("completed").textContent = response.progress.completed;
   $("task-content").hidden = !current; $("finished").hidden = !!current;
   if (!current) {
-    $("finished-title").textContent = response.progress.study_complete ? "本轮评估已完成，谢谢参与。" : "当前没有待领取任务";
-    $("finished-description").textContent = response.progress.study_complete ? "所有提交均已保存到服务器，你可以关闭页面。" : "你可能已完成所有可评样本，或其他评估者正在评估。你的记录已保存，可以稍后刷新。";
+    $("finished-title").textContent = response.progress.study_complete ? "Evaluation round complete. Thank you!" : "No tasks currently available";
+    $("finished-description").textContent = response.progress.study_complete ? "All submissions are saved on the server; you may close this page." : "You may have completed all eligible items, or other raters are currently working on them. Your progress is saved; refresh later.";
     return;
   }
   revision = current.revision; ready.clear(); errors.clear();
   $("vote-form").reset(); started = performance.now();
   const cached = localGet("draft-" + current.assignment_id);
   restore(cached && cached.revision === revision ? cached.answers : current.draft);
-  lockChoices(); $("save-state").textContent = "草稿自动保存";
+  lockChoices(); $("save-state").textContent = "Draft auto-saved";
   const a = promptText(current.prompts.A), b = promptText(current.prompts.B);
   $("common-prompt").hidden = a !== b; $("separate-prompts").hidden = a === b;
   $("common-prompt").textContent = a; $("prompt-a").textContent = a; $("prompt-b").textContent = b;
-  for (const field of ["action-description", "memory-target", "success-criterion"]) $(field).textContent = current[field.replaceAll("-", "_")] || "未提供";
+  for (const field of ["action-description", "memory-target", "success-criterion"]) $(field).textContent = current[field.replaceAll("-", "_")] || "Not provided";
   $("timeline").max = String(current.timeline_seconds); $("timeline").value = "0"; updateClock(0);
   $("read-interval").setAttribute("x", String(1000 * current.read_start_seconds / current.timeline_seconds));
   $("read-interval").setAttribute("width", String(1000 * ((current.read_end_seconds ?? current.timeline_seconds) - current.read_start_seconds) / current.timeline_seconds));
-  $("read-label").textContent = `评估段 ${current.read_start_seconds.toFixed(2)}–${(current.read_end_seconds ?? current.timeline_seconds).toFixed(2)} s`;
+  $("read-label").textContent = `Eval window ${current.read_start_seconds.toFixed(2)}–${(current.read_end_seconds ?? current.timeline_seconds).toFixed(2)} s`;
   for (const [slot, video] of Object.entries(videos)) {
     $("error-" + slot).hidden = true; video.src = current.clips[slot].url; video.load();
     video.playbackRate = Number($(slot === "history" ? "history-speed" : "future-speed").value);
     if (slot === "A" || slot === "B") {
       const duration = current.clips[slot].duration_seconds - current.clips[slot].start_seconds;
-      $("duration-" + slot).textContent = `${duration.toFixed(2)} s` + (duration < current.timeline_seconds - .12 ? " · 预测较短；末尾停在最后一帧" : " · 原始时间轴");
+      $("duration-" + slot).textContent = `${duration.toFixed(2)} s` + (duration < current.timeline_seconds - .12 ? " · Shorter prediction; holds last frame" : " · Original timeline");
     }
   }
   $("issue-description").value = ""; mediaState();
@@ -193,26 +193,26 @@ async function next() {
 }
 $("vote-form").onsubmit = async event => {
   event.preventDefault(); if (!current || busy || blocked || errors.size || ready.size !== 4) return;
-  if (!checked()) return message("请选择 A、B 或 Tie。");
+  if (!checked()) return message("Please select A, B, or Tie.");
   clearTimeout(saveTimer); busy = true; mediaState();
   const aid = current.assignment_id;
   try {
     await saving.catch(() => {});
     const result = await api(`/api/task/${aid}/vote`, {revision, answers: collect()});
     revision = result.revision; localRemove("draft-" + aid); current = null;
-    message("已提交，谢谢。" ); await next();
+    message("Submitted, thank you." ); await next();
   } catch (error) { message(error.message, true); busy = false; if (error.status === 409) blocked = true; mediaState(); }
 };
 $("report-issue").onclick = async () => {
   const description = $("issue-description").value.trim();
-  if (!description) return message("请简要说明哪一段视频有问题。");
+  if (!description) return message("Please briefly describe which video has an issue.");
   if (!current || busy) return;
   busy = true; clearTimeout(saveTimer); mediaState();
   try {
     await saving.catch(() => {});
     const aid = current.assignment_id;
     await api(`/api/task/${aid}/issue`, {description}); localRemove("draft-" + aid); current = null;
-    message("问题已记录，本题未计作模型失败。" ); await next();
+    message("Issue recorded; this item is not counted as a model failure." ); await next();
   } catch (error) { busy = false; message(error.message, true); mediaState(); }
 };
 $("refresh-tasks").onclick = () => next().catch(error => message(error.message, true));
@@ -225,8 +225,8 @@ async function enter(name) {
   await next();
 }
 $("copy-code").onclick = async () => {
-  try { await navigator.clipboard.writeText($("my-code").textContent); message("续评码已复制，请妥善保存。"); }
-  catch { message("请手动选中并复制续评码。"); }
+  try { await navigator.clipboard.writeText($("my-code").textContent); message("Resume code copied; please keep it safe."); }
+  catch { message("Please manually select and copy your resume code."); }
 };
 $("login-form").onsubmit = async event => {
   event.preventDefault();

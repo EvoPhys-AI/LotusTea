@@ -118,9 +118,9 @@ def test_invalid_output_never_becomes_tie():
 def test_recorded_text_has_case_identity_and_accepts_source_file_newline(tmp_path):
     import hashlib
     path = tmp_path / "generation.json"
-    path.write_text(json.dumps({"evaluation_case_id": "case", "future_action": "移开白板",
-                               "future_action_sha256": hashlib.sha256("移开白板\n".encode()).hexdigest()}))
-    assert recorded_prompt(tmp_path, "Seedance2.0", "case")[:2] == ("移开白板", True)
+    path.write_text(json.dumps({"evaluation_case_id": "case", "future_action": "Remove the whiteboard",
+                               "future_action_sha256": hashlib.sha256("Remove the whiteboard\n".encode()).hexdigest()}))
+    assert recorded_prompt(tmp_path, "Seedance2.0", "case")[:2] == ("Remove the whiteboard", True)
     assert recorded_prompt(tmp_path, "Seedance2.0", "different-case") == (None, False, None)
     path.unlink()
     (tmp_path / "metadata.json").write_text(json.dumps({"case_name": "other", "prompt": "not this case"}))
@@ -150,8 +150,8 @@ def test_sim_reference_blinding_and_independent_horizons(tmp_path):
             if model in ("one", "two"):
                 assert images[f"GT_{side}"]["gt_horizon_seconds"] == 2
                 assert images[side]["sampled_duration_seconds"] == 2
-                assert f'"{side} 的对应参考": "GT_{side}（仿真）"' in value["prompt"]
-                assert f'"{side} 的目标对象或范围": "target-{model}"' in value["prompt"]
+                assert f'"{side}_reference": "GT_{side} (sim)"' in value["prompt"]
+                assert f'"{side}_memory_target": "target-{model}"' in value["prompt"]
             else:
                 assert f"GT_{side}" not in images
                 assert images[side]["sampled_duration_seconds"] == 1

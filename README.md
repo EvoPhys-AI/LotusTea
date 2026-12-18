@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/lotustea-logo.png" width="96" alt="LotusTea Logo">
-
-<h1 align="center">LotusTea-Bench: Benchmarking Interaction-Induced State Memory in Video World Models</h1>
+<h1 align="center"><img src="assets/lotustea-logo.png" width="42" align="absmiddle" alt="LotusTea Logo">&nbsp; LotusTea-Bench: Benchmarking Interaction-Induced State Memory in Video World Models</h1>
 
 <p align="center">
   <a href="https://evophys.com/lotustea/"><b>Webpage</b></a> &nbsp;|&nbsp;

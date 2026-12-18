@@ -223,10 +223,10 @@ def export(output, records, summary):
     write_csv(output / "issues.csv", issues)
     boards, pairs, sections = [], [], []
     for group, value in summary["groups"].items():
-        sections.append(f"<h2>{group}</h2><p>投票 {value['completed_judgments']} · 播放问题 {value['media_issues']}</p>")
+        sections.append(f"<h2>{group}</h2><p>Votes {value['completed_judgments']} · Media issues {value['media_issues']}</p>")
         if len(value["components"]) > 1:
-            sections.append("<p>比较图不连通：仅可在同一分量内比较名次。</p>")
-        sections.append("<table><tr><th>模型</th><th>分量</th><th>名次（分量内）</th><th>Elo</th><th>95% CI</th><th>第一名概率（分量内）</th><th>得分率</th><th>投票数</th></tr>")
+            sections.append("<p>Comparison graph is disconnected: rankings are only comparable within the same component.</p>")
+        sections.append("<table><tr><th>Model</th><th>Component</th><th>Rank (in component)</th><th>Elo</th><th>95% CI</th><th>P(Rank 1)</th><th>Win Rate</th><th>Votes</th></tr>")
         for entry in value["leaderboard"]:
             entry = dict(entry)
             interval = entry.pop("ci95")
@@ -235,7 +235,7 @@ def export(output, records, summary):
             top = entry["top1_probability_in_component"]
             top_text = f"{top:.1%}" if top is not None else "N/A"
             sections.append(f"<tr><td>{html.escape(entry['model'])}</td><td>{entry['component']}</td><td>{entry['rank_in_component']}</td><td>{entry['elo']:.1f}</td><td>{ci}</td><td>{top_text}</td><td>{entry['score_rate']:.1%}</td><td>{entry['games']}</td></tr>")
-        sections.append("</table><details><summary>模型对胜 / 平 / 负</summary><table><tr><th>模型 A</th><th>模型 B</th><th>A 胜</th><th>平</th><th>B 胜</th><th>A 得分率</th></tr>")
+        sections.append("</table><details><summary>Pairwise Win / Tie / Loss</summary><table><tr><th>Model A</th><th>Model B</th><th>A Wins</th><th>Ties</th><th>B Wins</th><th>A Score Rate</th></tr>")
         for entry in value["pairs"]:
             pairs.append(dict(group=group, **entry))
             if not entry["games"]:
@@ -247,8 +247,8 @@ def export(output, records, summary):
     document = """<!doctype html><meta charset="utf-8"><title>LotusTea-Bench Pairwise Report</title>
 <style>body{font:16px system-ui;max-width:1200px;margin:40px auto;padding:20px;color:#172b35}table{border-collapse:collapse;width:100%;margin:20px 0}th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd}th{background:#eff5f5}h2{margin-top:50px}</style>"""
     document += "<h1>" + html.escape(summary["title"]) + "</h1>"
-    document += "<p>每题一个 A / B / Tie 选择。Bradley–Terry · 平局半胜 · 连通比较图均值 1500 · 按评估者 bootstrap。得分率 =（胜 + 0.5 × 平）/ 实际投票数。</p>"
-    document += "<p>" + ("已达到目标标注量。" if summary["coverage"]["complete"] else "标注尚未完成；以下为阶段性结果。") + "</p>"
+    document += "<p>One A / B / Tie judgment per item. Bradley–Terry · half-win ties · mean 1500 per connected component · rater-clustered bootstrap. Score rate = (wins + 0.5 × ties) / votes.</p>"
+    document += "<p>" + ("Target annotation coverage reached." if summary["coverage"]["complete"] else "Annotation in progress; provisional results shown below.") + "</p>"
     document += "".join(sections)
     (output / "report.html").write_text(document, encoding="utf-8")
 

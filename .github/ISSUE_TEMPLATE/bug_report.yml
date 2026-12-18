@@ -1,0 +1,30 @@
+name: Bug Report / Feature Suggestion
+description: Report an issue with the evaluation suite, dataset, or suggest an improvement.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Evaluation Suite (VLM-Judge / Automated Metrics)
+        - Dataset / Manifest
+        - Documentation / README
+        - Feature Request / General Suggestion
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Please describe the issue or suggestion clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce / Environment (Optional)
+      placeholder: Python version, OS, command run, and error log if applicable.
+    validations:
+      required: false

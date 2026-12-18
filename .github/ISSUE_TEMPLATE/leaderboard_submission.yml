@@ -1,0 +1,53 @@
+name: Leaderboard Submission
+description: Submit a Video World Model (VWM) for evaluation on the LotusTea-Bench Leaderboard.
+title: "[Leaderboard] <Model Name>"
+labels: ["leaderboard"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your interest in evaluating your Video World Model on **LotusTea-Bench**!
+        Please fill in the details below so our team can coordinate evaluation and verification.
+  - type: input
+    id: model_name
+    attributes:
+      label: Model Name & Version
+      placeholder: e.g., MyWorldModel-v1.0
+    validations:
+      required: true
+  - type: input
+    id: org
+    attributes:
+      label: Team / Organization
+      placeholder: e.g., Lab / Company Name
+    validations:
+      required: true
+  - type: dropdown
+    id: control_type
+    attributes:
+      label: Control Interface / Evaluation Track
+      options:
+        - Text-Control (Real-world)
+        - Direct-Action (GE-SIM / DreamDojo)
+        - Visual-Signal (Real-world / Sim)
+        - Multiple tracks (please specify below)
+    validations:
+      required: true
+  - type: input
+    id: links
+    attributes:
+      label: Paper / Code / Model Checkpoint Link
+      placeholder: https://arxiv.org/abs/... or https://github.com/...
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Details & Subset Results (Optional)
+      description: Share inference setup, resolution/FPS, or preliminary results on the 150-instance public subset if available.
+      placeholder: |
+        - Resolution & FPS:
+        - Context / Prediction horizon:
+        - Preliminary subset metrics (optional):
+    validations:
+      required: false

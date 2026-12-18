@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project Homepage
+    url: https://evophys.com/lotustea/
+    about: Explore the LotusTea-Bench overview, cases, and leaderboard.
+  - name: Benchmark Explorer
+    url: https://evophys.com/lotustea/explorer
+    about: Inspect per-case videos, diagnostic trees, and multi-model comparisons.
+  - name: Hugging Face Dataset
+    url: https://huggingface.co/datasets/EvoPhys-AI/LotusTea
+    about: Download the LotusTea-Bench v1 150-instance subset.

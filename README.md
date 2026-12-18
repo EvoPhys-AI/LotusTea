@@ -244,7 +244,7 @@ If you find LotusTea-Bench useful in your research, please cite:
 ```bibtex
 @article{fan2026lotustea,
   title   = {LotusTea-Bench: Benchmarking Interaction-Induced State Memory in Video World Models},
-  author  = {Fan, Meihao and Di, Yuanlong Larry and Hu, Sicheng and Ouyang, Weimin and Chen, YuTong and Jiang, Hao and Oh, Gyeryung and Xu, Yijie and Co, Peterson and Zhang, Shaolei and Zhang, Yuan and Zhou, Shiji and Zhao, Fangyuan and Ma, Rui and Fan, Ju and Zhao, Zhongxia and Cheng, Hongyang and Tan, Huajie and Zhang, Shanghang},
+  author  = {Fan, Meihao and Di, Yuanlong Larry and Cheng, Hongyang and Hu, Sicheng and Wang, Jiaming and Ouyang, Weimin and Chen, YuTong and Jiang, Hao and Oh, Gyeryung and Xu, Yijie and Co, Peterson and Zhang, Shaolei and Zhang, Yuan and Zhou, Shiji and Zhao, Fangyuan and Ma, Rui and Fan, Ju and Zhao, Zhongxia and Tan, Huajie and Zhang, Shanghang},
   journal = {arXiv preprint arXiv:2612.28941},
   year    = {2026}
 }

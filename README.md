@@ -42,6 +42,16 @@
 - 🔍 **Two-Stage VLM-Judge Evaluation** — Separates target-revelation failures (**Evaluation Gate**: *Observability* & *Interaction Physics*) from historical state-recovery errors (**Memory Assessment**: *Inventory*, *Appearance*, *Spatial*).
 - 🧭 **Interactive Diagnostics** — Inspect per-category breakdowns, failure taxonomies, and frame-level evidence in the hosted **[Benchmark Explorer](https://evophys.com/lotustea/explorer)**.
 
+## 🎥 Product Walkthrough
+
+<p align="center">
+  <a href="https://github.com/EvoPhys-AI/LotusTea/releases/download/v1.0/LotusTea-demo-1080p.mp4">
+    <img src="assets/teaser.png" width="88%" alt="Watch LotusTea-Bench Product Walkthrough">
+  </a>
+  <br>
+  <b>▶ <a href="https://github.com/EvoPhys-AI/LotusTea/releases/download/v1.0/LotusTea-demo-1080p.mp4">Download / Watch Product Walkthrough Video (1080p, 4m20s, MP4)</a></b>
+</p>
+
 ## 🎬 Visual Examples
 
 <table>

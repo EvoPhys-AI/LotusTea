@@ -24,7 +24,8 @@
 
 ## 📣 News
 
-- **December 18, 2026** — Released the [LotusTea-Bench paper](https://arxiv.org/abs/2612.28941), [Project Homepage](https://evophys.com/lotustea/), interactive [Benchmark Explorer](https://evophys.com/lotustea/explorer), evaluation suite, and a **150-instance subset** (50 representative cases × 3 embodiments) on [Hugging Face](https://huggingface.co/datasets/EvoPhys-AI/LotusTea).
+- **December 19, 2026 (Upcoming)** — Releasing the **LotusTea-Bench v1 Test Split** (**1,797 instances**: remaining 599 cases × 3 embodiments, **inputs only** — interaction prefix and future actions; ground truth and annotations withheld for leaderboard evaluation) on [Hugging Face](https://huggingface.co/datasets/EvoPhys-AI/LotusTea).
+- **December 18, 2026** — Released the [LotusTea-Bench paper](https://arxiv.org/abs/2612.28941), [Project Homepage](https://evophys.com/lotustea/), interactive [Benchmark Explorer](https://evophys.com/lotustea/explorer), evaluation suite, and the **Validation Split** (**150 instances**: 50 representative cases × 3 embodiments, with full ground truth and annotations) on [Hugging Face](https://huggingface.co/datasets/EvoPhys-AI/LotusTea).
 
 ## ✨ Highlights
 
@@ -108,9 +109,10 @@ Overall results across 15 VWM settings (see [arXiv:2612.28941](https://arxiv.org
 ## 🗺️ Roadmap / TODO
 
 - [x] Release technical report ([arXiv:2612.28941](https://arxiv.org/abs/2612.28941)), [Homepage](https://evophys.com/lotustea/), and interactive [Benchmark Explorer](https://evophys.com/lotustea/explorer)
-- [x] Release **LotusTea-Bench v1** 150-instance subset (50 representative cases × 3 embodiments) on [Hugging Face](https://huggingface.co/datasets/EvoPhys-AI/LotusTea)
+- [x] Release **LotusTea-Bench v1 Validation Split** (50 cases × 3 embodiments = 150 instances, with full GT & annotations) on [Hugging Face](https://huggingface.co/datasets/EvoPhys-AI/LotusTea)
 - [x] Release two-stage VLM-Judge, automated video metrics, and pairwise Elo evaluation suite
-- [ ] **Open official Leaderboard submission & automated verification pipeline**
+- [ ] Release **LotusTea-Bench v1 Test Split** (599 cases × 3 embodiments = 1,797 instances, prefix + future action only) — **Dec 19, 2026**
+- [ ] **Open official Leaderboard submission & automated verification pipeline** for Test Split predictions
 - [ ] Provide English task annotations alongside the Chinese annotations in `manifest.jsonl`
 - [ ] Add ready-to-run inference adapters for more open-source video world models
 
@@ -133,20 +135,20 @@ pip install -e ".[automated-perceptual,pairwise]"
 
 ### Step 1. Download the Dataset from Hugging Face
 
-Download the 150-instance subset (50 representative cases × 3 embodiments, ~1.9 GB) or a single embodiment split (`real`, `ge_sim`, or `dreamdojo`):
+Download the **Validation Split** (50 representative cases × 3 embodiments = 150 instances, ~1.9 GB, with full ground truth and annotations for local evaluation). The **Test Split** (remaining 599 cases × 3 embodiments = 1,797 instances, interaction prefix + future actions only) will be released on **December 19, 2026** for official leaderboard evaluation:
 
 ```bash
 pip install -U huggingface_hub
 
-# Download the real-world subset (~27 GB, 649 cases) + manifest
+# Download the Validation Split (150 instances across real, ge_sim, dreamdojo)
+hf download EvoPhys-AI/LotusTea \
+  --repo-type dataset \
+  --local-dir ./data/LotusTea-Bench-v1
+
+# Or download a single embodiment split (real, ge_sim, or dreamdojo)
 hf download EvoPhys-AI/LotusTea \
   --repo-type dataset \
   --include "manifest.jsonl" "real/*" \
-  --local-dir ./data/LotusTea-Bench-v1
-
-# Or download all 1,947 instances (real + ge_sim + dreamdojo)
-hf download EvoPhys-AI/LotusTea \
-  --repo-type dataset \
   --local-dir ./data/LotusTea-Bench-v1
 ```
 
